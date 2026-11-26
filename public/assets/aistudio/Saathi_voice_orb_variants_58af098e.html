@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Saathi voice orb variants</title>
+<style>
+:root{--bg:#eef0f5;--card:#fff;--ink:#16181f;--mute:#5f6676;--line:#dadde6;--btn:#16181f;--btnink:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1117;--card:#181b24;--ink:#e9ecf4;--mute:#9aa3b5;--line:#272c39;--btn:#e9ecf4;--btnink:#0f1117;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1117;--card:#181b24;--ink:#e9ecf4;--mute:#9aa3b5;--line:#272c39;--btn:#e9ecf4;--btnink:#0f1117;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:28px 20px 56px}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.2;margin:0 0 6px;letter-spacing:-.02em}
+p.lead{margin:0 0 20px;color:var(--mute);max-width:60ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.bar button{font:inherit;font-size:14px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.bar button[aria-pressed="true"]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+button:focus-visible{outline:2px solid #8a5cf0;outline-offset:2px}
+.wrap{display:grid;grid-template-columns:260px 1fr;gap:28px;align-items:start}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}.phone{margin:0 auto}}
+.phone{width:260px;height:540px;background:#f7f7f7;border:6px solid #1b1b22;border-radius:34px;display:flex;flex-direction:column;padding:14px 14px 14px;color:#1b1b22;position:sticky;top:16px;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+.logo{font-weight:800;font-size:24px;background:linear-gradient(90deg,#e0449a,#7a3fd0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lang{font-size:11px;border:1px solid #ddd;border-radius:999px;padding:3px 10px;background:#fff}
+.phone h3{font-size:13.5px;margin:16px 0 2px}
+.phone p{font-size:10.5px;color:#777;margin:0 0 10px;line-height:1.4}
+.pill{align-self:flex-start;font-size:10.5px;border:1px solid #b7a3ee;border-radius:999px;padding:4px 10px;background:#fff}
+.phone canvas{flex:1;width:100%;min-height:0}
+.cta{background:linear-gradient(90deg,#7a45c8,#4a1a98);color:#fff;border-radius:999px;text-align:center;font-weight:600;font-size:12.5px;padding:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.tile{font:inherit;color:inherit;text-align:left;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer}
+.tile[aria-pressed="true"]{outline:2px solid #8a5cf0}
+.tile canvas{display:block;width:100%;height:170px;background:#f7f7f7}
+.tile div{padding:10px 14px 12px}
+.tile b{display:block;font-size:14px}
+.tile span{font-size:12.5px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Voice orb variants for Saathi</h1>
+<p class="lead">Each variant keeps your pink, cyan and lilac gradient orb in the same spot. Tap a variant to preview it on the screen, then switch the state.</p>
+<div class="bar" role="group" aria-label="Assistant state">
+<button data-s="idle" aria-pressed="false">Idle</button>
+<button data-s="listening" aria-pressed="false">Listening</button>
+<button data-s="thinking" aria-pressed="false">Thinking</button>
+<button data-s="speaking" aria-pressed="true">Speaking</button>
+</div>
+<div class="wrap">
+<div class="phone">
+<div class="top"><span class="logo">Saathi</span><span class="lang">English</span></div>
+<h3>Your Everyday School Companion</h3>
+<p>I’m here to help you with your everyday teaching challenges.</p>
+<span class="pill">Trusted by 2,000+ teachers &amp; HM’s</span>
+<canvas id="pv" role="img" aria-label="Selected animation preview"></canvas>
+<div class="cta">Get Started with Saathi</div>
+</div>
+<div class="grid" id="grid"></div>
+</div>
+</main>
+<script>
+var TAU=Math.PI*2,state="speaking",sel=0;
+var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var PINK="240,84,172",CYAN="52,220,250";
+function lvl(t,i){
+  i=i||0;
+  if(state==="idle")return .05+.03*Math.sin(t*1.5+i);
+  if(state==="listening")return .2+.3*Math.abs(Math.sin(t*3.1+i)*Math.sin(t*1.7+i*2)+.4*Math.sin(t*8.3+i*3));
+  if(state==="speaking")return .2+.6*Math.abs(Math.sin(t*5.2+i*.7)*Math.sin(t*1.9+i)+.25*Math.sin(t*11+i));
+  return .1+.04*Math.sin(t*2+i);
+}
+function spin(){return state==="thinking"?2.2:state==="idle"?.25:.7}
+var phase=0,last=0;
+function blobPath(c,cx,cy,r,t,k){
+  c.beginPath();
+  for(var a=0;a<=TAU+.08;a+=.08){
+    var rad=r*(1+k*Math.sin(a*3+t*2.1)+k*.55*Math.sin(a*5-t*2.9));
+    var x=cx+Math.cos(a)*rad,y=cy+Math.sin(a)*rad;a?c.lineTo(x,y):c.moveTo(x,y);
+  }
+  c.closePath();
+}
+function blob(c,cx,cy,r,rot,a){
+  var g=c.createLinearGradient(cx,cy-r,cx,cy+r);g.addColorStop(0,"#e8c6fb");g.addColorStop(1,"#fff3fd");
+  c.fillStyle=g;c.fillRect(cx-r*1.6,cy-r*1.6,r*3.2,r*3.2);
+  var p=[[PINK,rot-2.4],[CYAN,rot+.6]];
+  p.forEach(function(o){
+    var x=cx+Math.cos(o[1])*r*.5,y=cy+Math.sin(o[1])*r*.5;
+    var rg=c.createRadialGradient(x,y,0,x,y,r*1.05);
+    rg.addColorStop(0,"rgba("+o[0]+","+(a===undefined?1:a)+")");rg.addColorStop(1,"rgba("+o[0]+",0)");
+    c.fillStyle=rg;c.fillRect(cx-r*1.6,cy-r*1.6,r*3.2,r*3.2);
+  });
+}
+function orb(c,cx,cy,r,t,k){
+  c.save();blobPath(c,cx,cy,r,t,k||0);c.clip();blob(c,cx,cy,r,phase);c.restore();
+}
+function sparkle(c,x,y,s,a){
+  c.globalAlpha=a;c.beginPath();c.moveTo(x,y-s);c.quadraticCurveTo(x,y,x+s,y);c.quadraticCurveTo(x,y,x,y+s);c.quadraticCurveTo(x,y,x-s,y);c.quadraticCurveTo(x,y,x,y-s);c.fill();c.globalAlpha=1;
+}
+var V=[
+{n:"Living gradient",d:"Your orb, breathing with the voice.",f:function(c,w,h,t){
+  var m=Math.min(w,h),l=lvl(t,0);
+  orb(c,w/2,h/2,m*.3*(1+l*.2),t,0);
+}},
+{n:"Halo ripples",d:"Soft rings pulse out from the orb.",f:function(c,w,h,t){
+  var m=Math.min(w,h),cx=w/2,cy=h/2,l=lvl(t,0),r=m*.28*(1+l*.12);
+  var sp=state==="idle"?.12:state==="thinking"?.3:state==="listening"?-.45:.55;
+  for(var i=0;i<3;i++){
+    var p=((t*sp+i/3)%1+1)%1;
+    c.strokeStyle="rgba("+(i%2?CYAN:PINK)+","+((1-p)*(state==="idle"?.3:.6))+")";c.lineWidth=2+l*3;
+    c.beginPath();c.arc(cx,cy,r*(1+p*.75),0,TAU);c.stroke();
+  }
+  orb(c,cx,cy,r,t,0);
+}},
+{n:"Liquid blob",d:"The edge ripples like liquid as it speaks.",f:function(c,w,h,t){
+  var m=Math.min(w,h),l=lvl(t,0),k=state==="idle"?.015:state==="thinking"?.05:.05+l*.18;
+  orb(c,w/2,h/2,m*.3*(1+l*.1),t*(state==="thinking"?1.8:1),k);
+}},
+{n:"Waves inside",d:"White waveform flows across the orb.",f:function(c,w,h,t){
+  var m=Math.min(w,h),cx=w/2,cy=h/2,r=m*.3*(1+lvl(t,0)*.08),l=lvl(t,0);
+  c.save();blobPath(c,cx,cy,r,t,0);c.clip();blob(c,cx,cy,r,phase);
+  for(var k=0;k<3;k++){
+    c.beginPath();c.lineWidth=2.2-k*.5;c.strokeStyle="rgba(255,255,255,"+(.95-k*.2)+")";
+    for(var x=-r;x<=r;x+=3){
+      var u=(x+r)/(2*r),env=Math.sin(u*Math.PI);
+      var y=cy+Math.sin(u*TAU*(1.4+k*.5)+t*(2+k)*(state==="thinking"?.5:1))*env*(state==="thinking"?.04:l)*r*.9;
+      x>-r?c.lineTo(cx+x,y):c.moveTo(cx+x,y);
+    }
+    c.stroke();
+  }
+  c.restore();
+}},
+{n:"Orbit ring",d:"A gradient comet circles the orb.",f:function(c,w,h,t){
+  var m=Math.min(w,h),cx=w/2,cy=h/2,l=lvl(t,0),r=m*.27*(1+l*.1),R=r*1.3;
+  orb(c,cx,cy,r,t,0);
+  c.lineCap="round";c.lineWidth=2;c.strokeStyle="rgba("+PINK+",.18)";c.beginPath();c.arc(cx,cy,R,0,TAU);c.stroke();
+  var a=phase*1.6,len=state==="thinking"?2.2:1.1+l;
+  var g=c.createLinearGradient(cx-R,cy,cx+R,cy);g.addColorStop(0,"rgb("+PINK+")");g.addColorStop(1,"rgb("+CYAN+")");
+  c.strokeStyle=g;c.lineWidth=4;c.beginPath();c.arc(cx,cy,R,a,a+len);c.stroke();
+}},
+{n:"Aura and sparkles",d:"A glowing aura with twinkling sparks.",f:function(c,w,h,t){
+  var m=Math.min(w,h),cx=w/2,cy=h/2,l=lvl(t,0),r=m*.27*(1+l*.1);
+  var g=c.createRadialGradient(cx,cy,r*.6,cx,cy,r*(1.7+l*.9));
+  g.addColorStop(0,"rgba("+PINK+",.35)");g.addColorStop(.6,"rgba("+CYAN+",.18)");g.addColorStop(1,"rgba("+CYAN+",0)");
+  c.fillStyle=g;c.fillRect(0,0,w,h);
+  orb(c,cx,cy,r,t,0);
+  c.fillStyle="rgb("+PINK+")";
+  for(var i=0;i<5;i++){
+    var a=i/5*TAU+phase*.3,d=r*(1.45+.15*Math.sin(t*2+i)),tw=Math.max(0,Math.sin(t*(2.5+i*.4)+i*2));
+    c.fillStyle=i%2?"rgb("+CYAN+")":"rgb("+PINK+")";
+    sparkle(c,cx+Math.cos(a)*d,cy+Math.sin(a)*d,3+tw*(state==="idle"?2:5+l*5),.25+.75*tw);
+  }
+}}
+];
+var grid=document.getElementById("grid"),tiles=[],pv=document.getElementById("pv");
+V.forEach(function(v,i){
+  var el=document.createElement("button");el.className="tile";el.setAttribute("aria-pressed",i===0);
+  el.innerHTML='<canvas></canvas><div><b>'+v.n+'</b><span>'+v.d+'</span></div>';
+  el.addEventListener("click",function(){sel=i;tiles.forEach(function(o,j){o.el.setAttribute("aria-pressed",j===i)})});
+  grid.appendChild(el);tiles.push({el:el,cv:el.querySelector("canvas"),v:v});
+});
+tiles.push({cv:pv,v:null});
+function fit(){tiles.forEach(function(o){var d=Math.min(devicePixelRatio||1,2),r=o.cv.getBoundingClientRect();o.cv.width=r.width*d;o.cv.height=r.height*d;o.w=r.width;o.h=r.height;o.c=o.cv.getContext("2d");o.c.setTransform(d,0,0,d,0,0)})}
+fit();addEventListener("resize",fit);
+function frame(ms){
+  var dt=(ms-last)/1000;last=ms;if(dt>.1)dt=.016;
+  if(reduce)dt*=.3;
+  phase+=dt*spin();
+  var t=ms/1000*(reduce?.3:1);
+  tiles.forEach(function(o){
+    o.c.clearRect(0,0,o.w,o.h);
+    (o.v||V[sel]).f(o.c,o.w,o.h,t);
+  });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+document.querySelectorAll(".bar button").forEach(function(b){
+  b.addEventListener("click",function(){
+    state=b.dataset.s;
+    document.querySelectorAll(".bar button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});
+  });
+});
+</script>
+</body>
+</html>

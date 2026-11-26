@@ -1,0 +1,1292 @@
+﻿SAATHI AI ASSISTANT
+Product Requirements Document
+
+
+1. Product Overview
+Saathi is an intelligent AI assistant companion. It enables:
+1. Users are to learn about anything related to the education domain and get an explanation in an interactive and easy manner
+2. Users across the education ecosystem — to transform vague operational and academic challenges into structured plans to implement. These might be workflows like MIs that are quick and small plans.
+2. Problem Statement
+Education leaders continuously struggle 
+1. Finding answers to doubts and queries, and learning about something new[a] through quick interactions. 
+2. In identifying the cause of a certain challenge and translating it into a structured plan of action to solve it.
+* Translate that goal into a structured, actionable plan.
+* Do this independently, without 1-on-1 mentoring support.
+Current micro-improvement workflows require significant manual effort and external guidance. Saathi automates this journey — from symptom to structured plan — in a conversational, low-effort interface.
+3. Goals
+* Contextual Discovery: Guide users from vague symptoms to a confirmed goal using Socratic, adaptive questioning.
+* Structured Planning: Auto-generate SMART objectives, sequenced action steps, timelines, and success indicators.
+* Knowledge Grounding: Ensure all outputs are derived primarily based on the connected repository, but if not found, do a query across the internet, keeping the context and guardrails for the search.
+* Future Platform Extensibility: Support multiple future use cases beyond Micro-Improvements by extending the workflows that AI can follow. Allow the admin structure to add workflows and configure workflows according to user types.
+
+
+________________
+3. Design Principles
+Saathi's users are not power users in a controlled environment. They are time-poor, often low-tech, operating in diverse and resource-constrained contexts, and making decisions that affect real children. Every principle is a safeguard against the tool being impressive in a demo and useless in the field.
+1. Intent-Driven Routing (Not Menu-Driven[b][c])
+Why: Saathi should prioritise solving the user's problem over forcing them to select a category (Improvement or knowledge) first, as users are not tech-savvy and come with a problem, not a category.
+Otherwise, users end up picking the wrong categories, resulting in irrelevant outputs and losing trust.
+2. Socratic, Adaptive Questioning (Capped at 3 for Saathi)
+Why: Users may be accessing SAATHI with busy schedules, so a cap on questions prevents fatigue and overload from questioning. The Socratic approach ensures it determines the right problem to solve.
+If not followed, too many questions lead the user to abandon the workflow. Too few → the AI acts on incomplete information and generates a plan that doesn't fit the actual goal. Either way, the output fails.
+3. Suggestive, Not Directive
+Why: Users have the context of the ecosystem around them; SAATHI doesn’t. If it issues firm instructions, it risks recommending things that are contextually wrong or that the user has no power to execute.
+If not followed, users either blindly follow plans that don't fit their context (leading to failed implementations) or they reject the tool entirely because the output is farther from reality
+4. RAG-First Knowledge Grounding
+Why it's a principle General LLM outputs can sound authoritative while being contextually wrong — particularly in a domain as regulated and culturally specific as government education in India. The knowledge base contains frameworks, government schemes, and local best practices that a generic AI cannot know. RAG ensures outputs are verified, not hallucinated.
+If not followed, Saathi recommends actions that don't exist in the official framework, cites schemes that aren't applicable to the user's state, or generates plans that contradict government policy. This destroys institutional credibility and creates a risk of misuse.
+5. Proactive Plan Generation
+Why it's a principle: The target users are not familiar with how to prompt an AI. If Saathi waits for the user to say, "Now generate a plan," many users simply won't know to ask. The assistant should behave like a capable colleague who moves the work forward, not a tool that waits to be commanded.
+If not followed, conversations stall after goal confirmation. Users walk away with a diagnosis but no plan — which is precisely the gap Saathi was built to close. Adoption drops because the product feels incomplete.
+6. Low-Lift, High-Impact Design
+Why it's a principle: The school leaders using Saathi typically have no additional budget, staff, or time. A plan that requires resources they don't have is not a plan — it's a wish list. The principle ensures Saathi generates what is actually executable in the user's existing conditions.
+If not followed, plans look good on paper but are impossible to implement. Users start one or two tasks, hit a wall, and abandon the plan. Over time, they stop using Saathi because "the plans are not practical."
+7. Seamless Use Case Transitions
+Why it's a principle: Real conversations don't follow clean category boundaries. A user who came to ask a question may realise mid-conversation that they have a challenge to solve. Forcing them to restart or re-navigate breaks the flow and signals that the system is rigid rather than intelligent. If a knowledge question leads to a challenge, the AI seamlessly transitions to MIP for school leaders or a program plan for Program designers. The same conversation can enable multiple use cases based on the user’s challenge identification.
+If not followed, users drop off at transition points. The effort of restarting discourages them from moving deeper into the tool. You lose the compounding value of a conversation that builds from curiosity → insight → plan.
+8. User Confirmation at Key Decision Points
+Why it's a principle, this serves two purposes. First, it keeps the user genuinely engaged and thinking — not just passively receiving a plan. Second, it creates checkpoints that improve output quality, since users often catch misunderstandings at these moments.
+If not followed, Saathi generates a complete plan based on a misunderstood goal. The user gets to the end, sees it doesn't reflect their situation, and rejects the whole thing. Worse, they implement a plan built on the wrong premise and waste weeks.
+9. Structured Outputs, Not Open Summaries
+Why it's a principle: Structured outputs make plans actionable and comparable across schools and time periods. They also make plans readable by BEOs and system admins who weren't part of the conversation. Open-ended summaries are harder to act on, harder to monitor, and harder to feed into reporting systems.
+If not followed, every plan looks different. BEOs can't review them consistently. Progress tracking breaks down. The data from Saathi becomes unstructured and unusable for system-level learning. The product loses its ability to scale impact.
+10. Role-Aware Personalisation
+Why it's a principle A Principal's challenge ("my Grade 1 enrollment is low") requires a school-level MIP. A Program Designer's challenge ("low reading levels across Punjab") requires a full LFA. The same surface-level statement needs fundamentally different responses depending on who is asking.
+If not followed, a program designer gets a 30-day school-level plan when they need a 12-month state intervention design. A principal gets a complex LFA framework when they need a simple action checklist. Both users feel the tool "doesn't get them."
+11. Mobile-First, Low-Bandwidth Experience
+Why it's a principle The primary users are in rural and semi-urban government schools. Smartphone penetration is high, but data connectivity and device quality are inconsistent. If the product only works well on fast connections or large screens, it excludes the very users it was built for.
+If not followed Loading times on 2G become unbearable. UI elements designed for large screens break on 5-inch Android phones. Users in the field — the most important users — get the worst experience, and adoption collapses where it matters most.
+12. Multilingual Tolerance
+Why it's a principle The AI tool must be multilingual and adaptable to the user's natural communication style. For instance, a principal in Karnataka typically uses a blend of Kannada, Hindi, and English. Forcing input in a single, "clean" language creates an unnecessary literacy barrier. The technology should adjust to the user, rather than imposing a burden on them.
+If not followed, the tool struggles and misinterprets input, leading to broken responses. This effectively makes the product English-only in practice, resulting in disengagement from non-English-dominant users. Consequently, a large portion of the intended audience feels excluded and views the product as "not for them."
+13. Graceful Error Handling
+Why it's a principle AI systems will inevitably encounter gaps — queries that don't match the repository, ambiguous inputs that don't resolve cleanly. How the system behaves at these edges defines whether it feels trustworthy or brittle. Graceful failure maintains user confidence even when the system can't deliver a perfect answer.
+If not followed, users hit dead ends with no guidance. Worse — Saathi may proceed on a wrong assumption, it didn't flag, generating a confident but incorrect plan. Both outcomes damage trust, and in a government education context, they can lead to real administrative harm.
+14. Admin Configurability Without Code
+Why it's a principle, we operate across multiple states, each with different frameworks, schemes, and priorities. If every customisation requires engineering effort, the platform cannot scale or stay current. Program managers and content leads — not developers — are best placed to update workflows.
+If not followed, Saathi becomes frozen at its initial configuration. New government schemes, updated frameworks, or state-specific workflows can't be incorporated without a development cycle. The tool quickly becomes outdated and loses relevance.
+15. Fieldwork Stays with the School Head
+Why it's a principle: Community trust, parent relationships, and local knowledge are deeply human. Saathi has no context about who in the community the school head can trust, what past tensions exist, or what culturally appropriate engagement looks like. Keeping fieldwork with the human preserves the quality of that engagement.
+If not followed, Saathi starts prescribing how to talk to parents, which families to visit first, or what to say — without any ground-level context. This erodes the school head's agency, creates inappropriate standardisation of deeply human interactions, and risks damaging community relationships that took years to build.
+
+
+
+
+
+
+Scope for Phase 1
+1. AI provides answers to knowledge queries[d]
+2. AI provides support for MI generation through free-flowing but proactive conversation by AI. It should lead to generating the plan (Objective and some actions achievable [e]within a 30-40 day period) in the standard MI template.
+3. Our repository is a primary source + wider internet-based search as a secondary mechanism (1st query in the repository, if it has a response from the repo, AI will generate the response, and if users ask is not found or further clarification is not available in the repo, it goes to the wider internet search for a response within the context and guardrails).
+If the 1st query itself is missing from the repo, AI goes to the internet and responds.
+4. Metrics for user adoption and MIs generated should be tracked once the PoC is developed.
+Backlog for later phases
+   1. Integrate this with the MItra improvement story capture flow.
+   2. Consumption tracking and follow-up after MIP generation
+   3. A series of connected micro improvements towards the larger problem
+   4. Login-based access (with SSO mechanism) [Integration with ELEVATE user service]
+
+
+
+
+________________
+Use cases
+
+
+  USE CASE 01    Knowledge Seeker
+
+
+The user is not trying to solve a problem — they are trying to understand something. They may be new to a topic, confused by a term, or looking for best-practice guidance from the knowledge base.[f][g]
+
+
+Trigger
+The user enters a question or statement of curiosity. Examples:
+   * "What is foundational literacy and what does it involve?"
+   * "How does a community mobilisation drive work?"
+   * "What are the best practices for running a School Chalo campaign?"
+   * "Tell me about mid-day meal monitoring frameworks."
+   * “Show me a few examples of FLN programs done by VidyaVidhai.”
+   * “How has Mantra done the PBL program in Bihar?”
+   * “Search for all documents that Mantra has uploaded towards the pedagogy program.”
+
+
+AI Behaviour
+The AI detects that the user is seeking information, not sharing a challenge. It does not launch a diagnostic workflow. Instead it:
+   1. Queries the Knowledge Repository using RAG to find the most relevant documents or frameworks.
+   2. Synthesises the retrieved knowledge into a clear, structured response in plain language.
+   3. Saathi queries the repository first. If a relevant result is found, it responds from the repository and cites the source. If no relevant result is found, Saathi falls back to a web search and clearly indicates the response comes from the internet, not the repository. Saathi does not use ungrounded LLM knowledge as a response layer."
+   4. Asks a follow-up: "Does this help? Would you like to go deeper into any part of this, or would you like to work on a challenge related to this topic?"
+   5. If the AI identifies that there is a goal from what the user is asking. AI replies, Does this help? Would you like to go deeper into any part of this, also this sounds like a challenge worth digging into. Would you like to work on a challenge related to this?"
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Illustrative Conversation
+ 
+User
+	I keep hearing about 'foundational literacy', but I'm not sure what it actually means for my school.
+	Saathi
+	Great question. Foundational literacy refers to the basic reading and numeracy skills children must develop in Grades 1–3 to be able to learn independently in later years. It is identified through three core pillars: oral language development, phonological awareness, and print concepts. Schools are expected to assess these skills termly and use targeted reading circles for students who are behind.
+	Saathi
+	This is based on the 'NIPUN Bharat Framework — Implementation Guide' in the repository. Would you like me to share the key activities schools use to improve these skills, or do you have a specific challenge in this area you'd like to work on?
+	User
+	Yes, actually, my Grade 2 students are really behind. Can we work on that?
+	Saathi
+	Absolutely — that sounds like a challenge worth digging into. Let me ask you a few questions to understand the goal. [Transitions to UC-02]
+	
+
+Output Format
+ 
+  ✦  UC-01 Output — Knowledge Response
+	Topic Summary:  A plain-language explanation of the topic, 3–5 sentences.
+	Key Points:    2–4 specific, actionable insights from the repository.
+	Source Citation:   Name of the repository document the response is drawn from.
+	Next Step Prompt:  An invitation to go deeper or transition to a challenge-based flow.
+	 
+  USE CASE 02    Micro-Improvement (MI)
+
+
+A teacher or school leader comes with a problem from their school. The AI helps them turn that unclear problem into a simple, clear plan. It breaks the plan into small, doable steps that can be completed in 30–40 days. The AI automatically creates and shares a structured action plan that the user can download — without the user having to ask for it.
+
+
+Pre-requisite for this use case: User role, geography, etc. 
+
+
+Trigger
+The user describes a problem, symptom, or difficulty. Examples:
+•     "My students' attendance has dropped a lot this term."
+•     "Teachers are not filling in the registers regularly."
+•     "Parents are choosing private schools over ours."
+•     "Mid-day meal quality complaints are coming in from parents."
+
+
+________________
+
+
+Stage 1 — Goal Identification[h]
+The AI reads the challenge statement and identifies what is unclear or missing (who, where, how often, since when). It asks up to 3 (configurable) relevant follow-up questions to narrow down the goal.
+AI behaviours in this stage:
+   * AI gathers the user information and builds up the context before starting
+   * If the prerequisites are not met, Saathi asks for it inline before proceeding with the diagnostic flow ("Before we start, could you tell me your role and which state your school is in?"). It does not block or redirect to onboarding.
+   * It identifies missing variables: grade level, subject, time period, school profile, etc
+   * Uses 5-Whys-inspired logic — each question probes one level deeper
+   * Surfaces quick-reply suggestion chips to reduce effort for the user
+   * Checks the repository mid-conversation to inform its questions
+   * Ends the stage by stating a confirmed goal and asking the user to validate it
+________________
+
+
+Illustrative Conversation — Stage 1 (Simplified)
+User
+My school's enrollment is very low this year compared to last year.
+Saathi
+Okay, let’s understand this better. Is the drop specific to a grade or for the entire school?
+User
+Mostly Grade 1. Parents are choosing a private school nearby.
+Saathi
+Got it. This usually happens when parents feel another school is better or don’t know enough about your school. In the last month, have you done any activity to reach out to parents or the community to get their feedback about the school?
+User
+No, we haven’t done anything recently.
+Saathi
+Understood. Before we decide next steps, it will help to hear directly from parents.
+Can you speak to a few parents (5–10) and ask why they are choosing other schools?
+Come back and share what they said — I’ll help you turn that into a clear plan.[i][j]
+User:
+I spoke to some parents. They said:
+   * Private school has better English teaching
+   * They think our school doesn’t focus enough on studies
+   * Some said it is govt school where they feel the facilities are fewer
+Saathi:
+This is helpful. Let’s break it down.
+Parents are:
+   * Not aware of what your school offers
+   * Not confident about learning quality
+So the main goal for us is:
+Increase parent awareness and trust in your school and its benefits.
+Does this sound right? 
+User
+Yes, that’s right.
+________________
+
+
+Stage 2 — Objective Selection[k]
+Once the goal is confirmed, the AI directly generates 3 SMART objective options. The user selects one.
+✦ Example — 3 Generated Objective Options
+Saathi - Thanks for confirming. Here are three possible goals you can work on towards this. Which one would you like to focus on?
+   * Option 1: Increase Grade 1 enrollment by 15% in 30 days through a community mobilisation drive
+   * Option 2: Ensure 80% of nearby parents are contacted within 3 weeks
+   * Option 3: Convert 10 parent visits into confirmed admissions within 30 days
+User
+Can you share more options?
+Saathi:
+Here are three more possible goals you can work on towards this. Which one would you like to focus on?
+Option 1: Increase Grade 1 enrollment by 15% in 30 days through a community mobilisation drive
+Option 2: Ensure 80% of nearby parents are contacted within 3 weeks
+Option 3: Convert 10 parent visits into confirmed admissions within 30 days
+Option 4: Hold 2 school open-house events with 30 parent visits in 30 days 
+Option 5: Ensure 70% of parents can recall 3 school benefits within 4 weeks
+Option 6: Re-engage 15 interested parents and convert 5 admissions in 30 days
+User
+Option 1
+________________
+
+
+Stage 3 — Action List Selection[l]
+Once the objective is selected, the AI generates a set of action steps grounded in the repository. The list is designed to be Low-Lift and High-Impact — achievable within the school's existing resources.
+✦ Example — Generated Action Steps for Objective 1
+   * Action 1: Identify children near the school who are not enrolled (Week 1)
+   * Action 2: Visit their homes and speak with parents (Week 1–2)
+   * Action 3: Organise a school visit day for parents (Week 2)
+   * Action 4: Share information about free uniforms, meals, and books (Week 2)
+   * Action 5: Meet local leaders to spread awareness (Week 3)
+   * Action 6: Follow up with interested parents and support admission (Week 3–4)
+The user can accept the full list, remove actions that are not feasible, or ask the AI to suggest alternatives.
+________________
+
+
+Stage 4 — Timeline, Summary, and Download
+The AI compiles the confirmed objective, selected actions, a recommended timeline, stakeholder assignments (if captured), and 2–3 success indicators into a complete Micro-Improvement Plan. It presents a summary and offers a downloadable document.
+✦ Final MIP Output Structure
+   * Goal: Increase parent awareness and trust in your school and its benefits
+   * Objective: Increase Grade 1 enrollment by 15% in 30 days through community mobilisation
+   * Timeline: 30 days (60% actions in first 15 days)
+   * Action Plan: 
+   * Action 1: Identify children near the school who are not enrolled (Week 1)
+   * Action 2: Visit their homes and speak with parents (Week 1–2)
+   * Action 3: Organise a school visit day for parents (Week 2)
+   * Action 4: Share information about free uniforms, meals, and books (Week 2)
+   * Action 5: Meet local leaders to spread awareness (Week 3)
+   * Action 6: Follow up with interested parents and support admission (Week 3–4)
+   * Success Indicators:
+   1. Number of parents contacted
+   2. Number of admissions completed
+   * Knowledge Source: ‘Community Outreach Best Practices — Karnataka, 2024’ from the repository
+   * Download Format: Word document (.docx)/pdf[m]
+
+
+
+
+
+
+ 
+Risks and Mitigations
+Risk
+	Mitigation
+	AI Hallucination: Suggests unrealistic tasks.
+	RAG grounding; admin-defined constraints should be guardrails on what counts as 'actionable'. Source citations force traceability.
+	Language barrier: Mixed Kannada/English usage.
+[n]	
+Multilingual LLMs fine-tuned for Indian regional contexts; tolerance for multilingual is built into the prompt design.
+	User abandonment: Workflow feels too long.
+	Cap follow-up questions at 3; provide quick-reply chips; allow users to skip optional steps.
+	Admin misconfiguration: Bad prompts degrade outputs.
+	Provide skeletal bot templates; validate prompts[o][p] before publishing; log and flag low-quality outputs.
+	Over-reliance: Users accept plans without thinking them through.
+	Always present reasoning + source citations; require user confirmation at key decision points.
+	Functional Requirements  
+1. Query & Knowledge Retrieval
+Requirement
+	Specification
+	Intent Detection
+	The AI detects whether a user's message is a 
+   1. knowledge query about education 
+   2. support for a challenge (action-oriented request like an MI)
+And it understands and routes accordingly — knowledge queries do not trigger the diagnostic or planning workflows, while the support queries will lead to plan or solution generations
+	RAG-Based Query
+	All knowledge responses should be looked for in the connected repository. "Saathi queries the repository first. If a relevant result is found, it responds from the repository and cites the source. If no relevant result is found, Saathi falls back to a web search and clearly indicates the response comes from the internet, not the repository. Saathi does not use ungrounded LLM knowledge as a response layer." 
+	Source Citation
+	Every knowledge response includes the name of the specific source document used from the repository.
+	Clarification Handling
+	If a user's query is too vague to search the repository effectively, the AI asks a clarifying question before answering the query.
+	No-Result Handling Updated
+	If the repository returns no relevant content for a query, the AI clearly informs the user and flags the content gap internally in the system for repository improvement[q] (should be at least available in backend in first phase as data)
+	
+
+
+
+2. Flow Navigation & Transitions
+Requirement
+	Specification
+	Graceful Pivot to Planning
+	After answering a knowledge query, the AI proactively offers to transition the user into a challenge-based planning flow (Micro-Improvement Plan), without waiting for the user to ask.
+	Proactive Plan Generation
+	Once a goal is confirmed, the AI proceeds immediately to objective selection without waiting for the user to ask. No explicit plan request is required.
+	Off-Topic Input Handling 
+	When the AI receives an out-of-scope query, it deflects with a helpful, non-abrupt message. Example: "I'm set up to help you with education-related challenges or queries. Could you share your question related to that?" The exact message is configurable.
+	
+
+3. Diagnostic Workflow
+Requirement
+	Specification
+	Capped Diagnostic Questions
+	The AI limits follow-up diagnostic questions to a maximum of 3 to prevent user fatigue before confirming a goal and proceeding to plan generation.
+	Unresolvable Ambiguity
+	If the goal remains unclear after 3 diagnostic questions, the AI presents its best hypothesis, explicitly flags its uncertainty, and allows the user to accept, override, or correct it before proceeding.
+	Quick reply chips
+	AI surfaces 2–4 pre-populated response options as tappable suggestion chips based on common responses for the domain. Chips do not replace free-text input.' This is a significant UX feature for mobile, low-literacy users.
+	4. Micro-Improvement Plan (MIP) Generation
+Requirement
+	Specification
+	SMART Objectives
+	All objectives in a Micro-Improvement Plan follow the structure: [Action Verb] + [Metric] + [Persona][r][s] + [Timeframe].[t]
+	Additional objective
+(If user requests)
+	The AI offers a maximum of six objective options. Initially, three SMART objectives are presented. If the user asks for more, the AI will generate up to three additional options, allowing the user to review and select from the complete set.
+	Action Step Generation
+	The AI generates 5–8 contextual action steps per plan, prioritised for low effort and high impact relative to the stated goal.
+	Front-Loaded Timeline
+	60% of all actions in a MIP are scheduled within the first 50% of the plan duration to ensure early momentum.
+	MIP Duration Cap
+	Micro-Improvement Plans are capped at a maximum of 45 days and are configurable.
+	Monitoring Indicators
+	Every Micro-Improvement Plan includes 2–3 specific, measurable success indicators to enable progress tracking.
+	
+
+
+
+5. Persona & Stakeholder Management
+Requirement
+	Specification
+	Persona Suggestion
+	The AI suggests relevant stakeholder personas based on the activities defined in the plan. Users can add, remove, or relabel roles before finalising.
+	
+
+6. Plan Editing & Refinement
+Requirement
+	Specification
+	Editable Steps
+	Before a plan is finalised, the user can remove or modify individual action steps. No plan is locked without user confirmation.
+	
+
+7. Resource Surfacing
+Requirement
+	Specification
+	Repository Asset Linkage
+	The AI identifies which repository assets/internet source (templates, toolkits, guides) are relevant to the MIP/program plan and includes download links to those resources within the plan output if any.
+	
+
+8. Output 
+Requirement
+	Specification
+	Downloadable Plan Output
+	All finalised plans — Micro-Improvement Plans, are available for download as a PDF or .docx file containing all sections, objectives and metrics. The format is configurable.
+	
+
+
+
+9. User Onboarding & First-Run Experience
+Requirement
+	Specification
+	Language
+	User chooses their preferred language.
+	Role & Context
+	The user is asked about their role (Principal / BEO / CRC) and school context (state, district, grade levels served). This pre-seeds the AI for more relevant, context-aware responses from the first session. This are asked for context building.
+	
+
+
+
+10. Error Handling & Edge Case Behavior 
+Requirement
+	Specification
+	Session Recovery
+	If a user exits mid-workflow, they can resume from their last point within a configurable window (default: 24 hours). Session state is preserved across exits within this window.
+	
+
+11. Accessibility & Device Support 
+Requirement
+	Specification
+	Mobile-First Design
+	The primary device for field users is an Android smartphone. All UI and interaction patterns must be optimised for small screens and one-handed use.
+	Low-Bandwidth Mode
+	A minimum viable text-only UI must function on 2G / EDGE connections. No heavy assets or streaming-dependent interactions in this mode.
+	Large Text & High Contrast Mode
+	The UI offers a large text and high contrast display mode for users in low-light environments or with visual impairments.
+	Input Modalities
+	Both voice and text inputs are supported, allowing users to interact with Saathi hands-free where needed.
+	Multilingual Support
+	The AI supports multiple languages. Language can be set during onboarding (see Section 10) and changed at any point in settings.
+	
+
+Non-Functional Requirements
+   * Scalability: The system supports concurrent multi-step workflows across multiple users and schools.
+   * Performance: AI response latency stays within acceptable UX thresholds (target: under 5 seconds per response).
+   * Maintainability: Bots are modular and reusable across different workflows.
+   * Reliability: Workflow state is preserved — users can resume interrupted sessions without losing progress.
+   * Extensibility: New use cases can be added through the admin panel with no engineering work.
+
+
+
+
+Future Scope
+ Error Handling and Edge Case Behavior
+   * API/LLM timeout: Show a friendly loading state; if response takes more than 10 seconds, offer a retry. If it fails, save the session and notify the user.
+ Accessibility and Device Support
+   * Offline draft saving: Allow users to draft a challenge and have the AI process it when connectivity is restored.
+ Personalisation and Learning Over Time
+   * P1 User history panel: Show the user a list of their past Micro-Improvement Plans — active, completed, and archived — accessible from the home screen.
+   * Plan status tracking: Allow users to update plan status (Not Started / In Progress / Completed) and log brief progress notes.
+   * P1 Context memory across sessions: When a user starts a new plan in the same domain, the AI can reference their last plan ('Last month you worked on attendance for Grade 4. Is this related, or a new challenge?').
+   * Personalised suggestions and recommendations: Based on past plans, the home screen surfaces the most relevant use case for the user's role and history.
+ Notification and Reminder System
+   * Plan start reminder: 2 days after a plan is generated and not yet started, send a push notification or in-app prompt.
+   * Milestone reminders: At the midpoint of a plan's timeline, prompt the user to review progress.
+   * BEO summary digest: Weekly or bi-weekly summary for BEOs showing how many plans are active, in progress, or stalled across their schools.
+ Feedback and Continuous Improvement Loop
+   * Post-plan rating: After a plan is generated, ask the user to rate it on relevance (1–5) and optionally flag specific steps as 'not applicable' with a reason.
+   * Per-step thumbs up/down: Allow users to flag specific action steps or objectives as unhelpful — this data directly informs RAG and prompts improvements.
+   * Admin feedback dashboard: Show admins aggregate ratings per use case, so they know which workflows are underperforming and need prompt or knowledge updates.
+   * Closed-loop improvement trigger: If a use case's average relevance score drops below a threshold (e.g., 3.0 stars), auto-alert the admin to review the knowledge mapping and prompts.
+ Content Governance and Version Control
+   * Prompt versioning: Track all changes to system prompts with version history, the admin who made the change, and the timestamp. Allow rollback to a previous version.
+   * Knowledge update notifications: When a new document is added to the repository, flag affected workflows so admins can review whether prompt updates are needed.
+   * Staging environment for workflows: Before publishing a new or modified workflow to users, admins should be able to test it in a sandboxed environment.
+   * Content review workflow: For state-regulated deployments, add an optional 'review and approve' step before a workflow goes live.
+8. Analytics and Reporting for Admins
+   * Admin analytics dashboard: A dedicated view showing — per use case and per time period — completion rates, average relevance scores, adoption rates, and drop-off points within workflows.
+   * Workflow drop-off analysis: Show at which step users most commonly abandon the workflow, so admins can identify and fix friction points.
+   * BEO-level reporting: BEOs should see aggregated data for all schools in their cluster — how many plans were generated, how many are active, and overall engagement.
+   * Export to CSV/PDF: Allow admins to export analytics data for reporting to state education authorities.
+
+
+9. Admin role requirements
+Admins design multi-step conversational workflows. 
+Each bot supports:
+   * Set up configurable workflows for the user (program designers/education leaders)
+   * Uploading templates and frameworks for different workflows
+   * Guardrail configuration: Define negative keywords and off-topic areas the AI must refuse to engage with.
+   * Domain management: Add new supported use cases via the admin panel and make them available to users.
+
+
+10. Miscellaneous
+   * Admin control panel for use case and prompt management
+   * Image analysis (e.g., 'Analyse this photo of my classroom and suggest improvements').
+   * Multi-format outputs: PPT, audio summaries, and mind maps.
+   * Advanced asset generation with richer templates.
+   * Model routing optimization (route queries to the most efficient LLM based on complexity).
+   * AI-assisted workflow design improvements 
+
+
+End of Document
+Saathi AI — Unified PRD ·· June 2026
+
+
+Conversation 1: Student Attendance Drop
+
+
+User
+	My student’s attendance has dropped a lot this term.
+
+
+	Saathi
+	That's a challenge worth addressing early. Let me ask a few questions so we can understand this better.
+[u]
+
+
+	User
+	Mostly in Grade 3 and Grade 4.
+
+
+	Saathi
+	Understood. When did you first notice this? Was it from the beginning of the term, or did it start around a specific point, like after a holiday or a local event? 
+	User
+	It started around 3 weeks ago. I think it coincides with the harvest season in our area. 
+	Saathi
+	That's a useful clue. Seasonal absence tied to agricultural work is common and requires a different perspective than a health-related or engagement-related drop.
+One last question: have you or your teachers spoken with any of the absent students' parents to understand what's happening at home?
+
+
+	User
+	Not yet. Details are logged, but no action has been taken yet.
+	Saathi
+	Got it. Here's what we know so far:
+   * Grade 3 and 4 attendance has dropped over the last (x) weeks
+   * The timing overlaps with the local harvest season
+   * No parent outreach has happened yet
+Goal: Improve attendance in Grade 3 and Grade 4 by engaging families and reducing barriers to daily school attendance during the harvest period.
+Does this sound right?
+
+
+	User
+	Yes, that's correct. 
+	Saathi
+	Here are three objectives you can work towards. Which one fits best with your situation?
+Option 1: Bring Grade 3–4 daily attendance back above 80% within 30 days through structured parent outreach and home visit follow-ups.
+Option 2: Ensure that 90% of chronically absent students (missing 5+ days) are contacted by a teacher within the next 2 weeks.
+Option 3: Reduce the number of absent students with more than 3 unexcused absences per week from current levels by 50% within 30 days.
+
+
+	User
+	Option 1 
+	Saathi
+	Great choice. Here is an action plan grounded in attendance recovery approaches from the repository.
+Action 1: Pull the last 3 weeks' attendance data and identify students with 3 or more absences — create a list. (Week 1) 
+Action 2: Assign each teacher a set of families from this list to contact personally — by phone or home visit. (Week 1–2) 
+Action 3: During home visits, ask parents what is making it hard for the child to attend — avoid making it feel like an inspection. (Week 1–2) 
+Action 4: If families mention work pressure, consider flexible arrival times or peer help so students can catch up easily. (Week 2) 
+Action 5: Start a simple weekly attendance wall in each classroom so students can see their own streaks — keeps motivation visible. (Week 2) 
+Action 6: Send a short message home each Friday with that week's attendance and a word of encouragement — even a handwritten note works. (Week 2-3) 
+Action 7: At the end of Week 3, re-check the list. If a student's attendance is still below 60%, tell the BEO so they can get more help. (Week 3–4) 
+Remove actions that won't work in your school, or ask for other ideas.
+
+
+	User
+	Action 5 is not feasible. Can you suggest an alternative? 
+	Saathi
+	Understood. Here's a replacement:
+Action 1: Pull the last 3 weeks' attendance data and identify students with 3 or more absences — create a list. (Week 1) 
+Action 2: Assign each teacher a set of families from this list to contact personally — by phone or home visit. (Week 1–2) 
+Action 3: During home visits, ask parents what is making it hard for the child to attend — avoid making it feel like an inspection. (Week 1–2) 
+Action 4: If families mention work pressure, consider flexible arrival times or peer help so students can catch up easily. (Week 2)
+Action 5 (Revised): During the morning assembly, the class teacher gives a brief verbal shoutout to students who came every day that week — keeps motivation high without needing any materials.
+Action 6: Send a short message home each Friday with that week's attendance and a word of encouragement — even a handwritten note works. (Week 2-3) 
+Action 7: At the end of Week 3, re-check the list. If a student's attendance is still below 60%, tell the BEO so they can get more help. (Week 3–4) 
+
+
+Does that work?
+
+
+	User
+	Yes 
+	Saathi
+	Here is your Micro-Improvement Plan. I've compiled everything below, and a downloadable version is ready for you. 
+IMPROVEMENT PLAN
+Goal: Improve attendance in Grade 3 and Grade 4 by engaging families and reducing barriers to daily attendance
+Objective: Bring Grade 3–4 daily attendance back above 80% within 30 days through structured parent outreach and home visit follow-ups
+Timeline: 30 days
+Action Plan:
+   * Action 1: Pull the last 3 weeks' attendance data and identify students with 3 or more absences — create a list. (Week 1) 
+   * Action 2: Assign each teacher a set of families from this list to contact personally — by phone or home visit. (Week 1–2) 
+   * Action 3: During home visits, ask parents what is making it hard for the child to attend — avoid making it feel like an inspection. (Week 1–2) 
+   * Action 4: If families mention work pressure, consider flexible arrival times or peer help so students can catch up easily. (Week 2) 
+   * Action 5: Start a simple weekly attendance wall in each classroom so students can see their own streaks — keeps motivation visible. (Week 2) 
+   * Action 6: Send a short message home each Friday with that week's attendance and a word of encouragement — even a handwritten note works. (Week 2–3) 
+   * Action 7: At the end of Week 3, re-check the list. If a student's attendance is still below 60%, tell the BEO so they can get more help. (Week 3-4) 
+Success Indicators:
+   * Grade 3–4 daily attendance rate (track weekly)
+   * Number of families contacted
+   * Number of students moved off the priority list by Week 3
+Knowledge Source: Attendance Recovery Strategies — Government Primary Schools, 2023 [Exclude from download format]
+Download Format: Word document (.docx) / PDF [CTAs]
+	
+
+
+
+Conversation 2: Teachers Not Filling Registers Regularly 
+User
+	Teachers are not filling in the registers regularly. 
+	Saathi
+	Before we dig into this, could you quickly tell me your role and which state your school is in? This will help me give you advice that fits your context. 
+	User
+	I'm the Principal of a government primary school in Rajasthan. 
+	Saathi
+	Thank you. Let's understand the situation better.
+Is this happening with all teachers, or are there specific teachers where the gap is more noticeable?
+	User
+	Mostly two teachers out of five. The others are filling regularly. 
+	Saathi
+	Got it. When you say registers aren't being filled, is it that entries are skipped entirely on some days, or are they filling them but with inaccurate or incomplete data? 
+	User
+	They're skipping entire days. Sometimes a full week is blank. 
+	Saathi
+	That's a meaningful gap. 
+One more question — have you spoken with these two teachers about this directly? Do you know whether it's a time issue, a habit issue, or something else? 
+	User
+	I haven't spoken to them formally. I just noticed it during my own review. 
+	Saathi
+	Understood. Here's what we know:
+   * 2 out of 5 teachers have consistent gaps in register entries — entire days or weeks missing
+   * The other 3 teachers are maintaining it without issues
+   * No direct conversation has happened yet between you and the two teachers
+Confirmed goal: Establish consistent, accurate daily register maintenance across all teachers — starting with the two who are currently irregular.
+Does this sound right?
+
+
+	User
+	Yes
+	Saathi
+	Here are three objectives to consider. Which one would you like to focus on?
+Option 1: Ensure 100% of daily attendance registers are filled accurately by all teachers within 3 weeks, through structured check-ins and a simple accountability process.
+Option 2: Bring the two irregular teachers to full register compliance within 2 weeks through individual conversations and a daily check-in system.
+Option 3: Set up a weekly register review routine that the Principal conducts once a week, ensuring gaps are caught and corrected within the same week.
+
+
+	User
+	Option 2. 
+	Saathi
+	Here is your action plan:
+Action 1: Schedule a one-on-one conversation with each of the two teachers this week, keep the tone supportive, not pushing/forced. Ask what's making it hard. (Week 1) 
+Action 2: During that conversation, agree on a simple daily habit, e.g., the register is filled before the first period ends. (Week 1) 
+Action 3: Pair each of the two teachers with a peer who is already consistent, a brief 2-minute daily check between them to ask "Did you fill it today?"(Week 1-2) 
+Action 4: Check the register yourself once at the end of each school day for the first two weeks, a 5-minute walk to confirm, not to inspect. (Week 1-2)
+Action 5: At the end of Week 2, acknowledge both teachers publicly in a small way if they've maintained consistency, a verbal mention in the staff meeting is enough. (Week 2) 
+Action 6: If gaps persist into Week 3, document the conversation and instances formally and seek guidance from the BEO.(Week 3) 
+Would you like to remove any action or ask for an alternative?
+
+
+	User
+	No, this looks fine. 
+	Saathi
+	Here is your Improvement Plan: 
+
+
+Goal: Establish consistent, accurate daily register maintenance across all teachers
+Objective: Bring the two irregular teachers to full register compliance within 2 weeks through individual conversations and a daily buddy-check system
+Timeline: 3 weeks
+Action Plan:
+   * Action 1: Schedule a one-on-one conversation with each of the two teachers this week, keep the tone supportive, not pushing/forced. Ask what's making it hard. (Week 1) 
+
+   * Action 2: During that conversation, agree on a simple daily habit, e.g., the register is filled before the first period ends. (Week 1) 
+
+   * Action 3: Pair each of the two teachers with a peer who is already consistent, a brief 2-minute daily check between them to ask "Did you fill it today?"(Week 1-2) 
+
+   * Action 4: Check the register yourself once at the end of each school day for the first two weeks, a 5-minute walk to confirm, not to inspect. (Week 1-2)
+
+   * Action 5: At the end of Week 2, acknowledge both teachers publicly in a small way if they've maintained consistency, a verbal mention in the staff meeting is enough. (Week 2) 
+
+   * Action 6: If gaps persist into Week 3, document the conversation and instances formally and seek guidance from the BEO.(Week 3) 
+Success Indicators:
+      * Days with complete register entries per teacher (track weekly)
+      * Reduction in blank-day instances from Week 1 to Week 3
+      * Teacher response in follow-up conversation at the end of Week 2
+Knowledge Source: School Administration Best Practices — Teacher Accountability, Rajasthan State Guidelines [Exclude from download format]
+Download Format: Word document (.docx) / PDF
+
+
+	
+
+
+
+Conversation 3: Mid-Day Meal Quality Complaints s
+User
+	Mid-day meal quality complaints are coming in from parents. 
+	Saathi
+	This needs to be handled carefully — let me ask a few questions.
+Are the complaints coming through a specific channel — like parents telling teachers directly, messages to you, or through the school management committee?
+	User
+	Mostly, parents tell class teachers informally. A few have come to me directly. 
+	Saathi
+	Understood. What is the nature of the complaints — is it about the taste or variety of food, the quantity given to children, hygiene concerns, or something else? 
+	User
+	Mainly two things: the food is sometimes arriving late so kids eat late, and on some days the quantity feels less than what children need. 
+	Saathi
+	That's specific and actionable. One more question — is the meal cooked at the school or supplied from outside? And do you have a cook or a self-help group managing it? 
+	User
+	It's cooked at the school. We have a self-help group of three women managing the kitchen. 
+	Saathi
+	Here's what we know:
+      * Parents are informally reporting two issues: meals arriving late and insufficient quantity on some days
+      * Complaints are reaching teachers and the Principal, but there is no formal tracking yet
+      * Meal is cooked on-site by a 3-member SHG
+Confirmed goal: Ensure mid-day meals are served on time and in adequate quantity every day — and establish a clear process for parents to raise concerns without it becoming a bigger issue.
+Does this sound right?
+	User
+	Yes, that's right. 
+	Saathi
+	Here are three objectives to focus on:
+Option 1: Ensure meals are served before 12:30 PM on 90% of school days within 3 weeks, by reviewing and fixing the current cooking schedule with the SHG.
+Option 2: Eliminate reports of insufficient quantity by creating a simple weekly stock-check process within 2 weeks.
+Option 3: Set up a structured weekly feedback loop with 3–5 parents so that meal concerns are raised and addressed within the same week — replacing informal complaint chains.
+	User
+	Option 1 and Option 3 both seem important. Can we work on both? 
+	Saathi
+	Yes, absolutely. MIPs can have more than one objective when the challenges are connected. I'll build the action plan to address both. 
+	Saathi
+	Here is your combined action plan:
+Action 1: Sit with the SHG this week and map the current cooking timeline — what time they start, when each item is ready, and where the delays are happening. (Week 1)
+Action 2: Based on that conversation, agree on a new start time for cooking so that food is ready by 12:15 PM. (Week 1)
+Action 3: Check whether ingredients are arriving on time — if supplies come late on certain days, plan for an earlier delivery or a buffer. (Week 1)
+Action 4: Create a simple one-page daily log for the SHG: time cooking started, time food was served, approximate number of children served. Takes 2 minutes to fill. (Week 1–2)
+Action 5: Identify 3–5 parents — ideally from different grades — who can be part of a weekly meal feedback group. Frame it as a support role, not a complaint committee. (Week 1)
+Action 6: Meet or WhatsApp this group every Friday: one question — "How was the meal this week? Any concerns?" You respond within the same day. (Week 2 onwards)
+Action 7: At the end of Week 3, review the daily log with the SHG — look at the serving time trend and discuss any recurring issues. (Week 3)
+Action 8: Share a brief update with the School Management Committee (SMC) at their next meeting — show what changed. This closes the accountability loop formally. (Week 4)
+Would you like to remove or replace any action?
+	User
+	No, I'm happy with this. 
+	Saathi
+	Here is your Improvement Plan:
+Goal: Ensure meals are served on time and in adequate quantity every day — and establish a clear channel for parent concerns
+Objective 1: The goal is to improve the timeliness and quality of school meals by achieving a 90% compliance rate for serving meals before 12:30 PM within three weeks by adjusting the SHG cooking schedule, and by establishing a structured weekly parent feedback mechanism to ensure all meal-related concerns are resolved within the same week they are reported.
+Timeline: 4 weeks
+Action Plan:
+      * Action 1: Sit with the SHG this week and map the current cooking timeline — what time they start, when each item is ready, and where the delays are happening. (Week 1)
+
+      * Action 2: Based on that conversation, agree on a new start time for cooking so that food is ready by 12:15 PM. (Week 1)
+
+      * Action 3: Check whether ingredients are arriving on time — if supplies come late on certain days, plan for an earlier delivery or a buffer. (Week 1)
+
+      * Action 4: Create a simple one-page daily log for the SHG: time cooking started, time food was served, approximate number of children served. Takes 2 minutes to fill. (Week 1–2)
+
+      * Action 5: Identify 3–5 parents — ideally from different grades — who can be part of a weekly meal feedback group. Frame it as a support role, not a complaint committee. (Week 1)
+
+      * Action 6: Meet or WhatsApp this group every Friday: one question — "How was the meal this week? Any concerns?" You respond within the same day. (Week 2 onwards)
+
+      * Action 7: At the end of Week 3, review the daily log with the SHG — look at the serving time trend and discuss any recurring issues. (Week 3)
+
+      * Action 8: Share a brief update with the School Management Committee (SMC) at their next meeting — show what changed. This closes the accountability loop formally. (Week 4)
+Success Indicators:
+         * Percentage of days meals served by 12:30 PM (tracked via SHG daily log)
+         * Number of informal complaints received per week (should decline)
+         * Parent feedback group response rate each Friday
+Knowledge Source: Mid-Day Meal Programme Management Guidelines — Ministry of Education, 2022; SHG Kitchen Operations — State Implementation Handbook [Exclude from download format]
+Download Format: Word document (.docx) / PDF
+	
+
+
+
+Edge Case & Error Flow Conversations 
+Flow 1: Fewer Than 3 Diagnostic Questions Needed
+         * The 3-question limit is the ceiling, not a target to aim for. If a user walks in and gives you the full story in their very first message, do not manufacture filler questions just to tick a box. Saathi should be a sharp listener, recognizing when the necessary context is already on the table and moving straight to confirming the goal.
+         * Developers need to be extra careful here, as it’s easy for the AI to fall into a robotic "scripted" routine. Specifically test for over-engineering: if the user’s opening prompt provides the role, context, and problem clearly, Saathi should skip the interrogation entirely. Our goal is to maintain a focused and concise conversation. If the information is already there, asking for it again feels like we aren't paying attention.
+
+
+
+
+	Conversation
+	Note
+	User
+	I am a Principal in a government school in MP. Our Grade 5 students appeared for the state-level learning assessment last month. Results came back and 70% of our students scored below the minimum level in Math. I want to fix this. 
+	
+
+	Saathi
+	That's a clear and specific situation — you've already given me a lot to work with.
+Just one thing before we move to planning: do you have any sense of which Math topics the students struggled with most, or are the results only available as an overall score?
+	The user has already provided: role, location, grade, subject, timeline, and severity. There is genuinely only one missing variable — whether topic-level data exists. Saathi asks only this one question. It does not invent two more questions to reach three. 
+	User
+	The report breaks it down. The biggest gaps are in fractions and word problems. 
+	
+
+	Saathi
+	That's enough to move forward.
+Confirmed goal: Improve Grade 5 Math performance — specifically in fractions and word problems — in time to show measurable progress before the next assessment cycle.
+Does this sound right?
+
+
+	
+
+	
+
+	Yes
+	
+
+	Saathi
+	Here are three objectives you can focus on:
+Option 1: Ensure 60% of below-level Grade 5 students show improvement in fractions and word problems on a classroom assessment within 30 days, through targeted remedial sessions.
+Option 2: Run a 4-week peer-learning programme where stronger Math students support weaker ones in fractions and word problems — with weekly progress checks.
+Option 3: Conduct 3 structured remedial classes per week for the bottom 30% of students, focused entirely on fractions, for 4 weeks.
+
+
+	Normal Stage 2 flow. No disruption. The key point for developers: 1 question was sufficient here, and that is correct behaviour 
+	
+
+Note: Saathi must evaluate after each question whether it has enough to state a confirmed goal. If yes, it states the goal immediately — it does not queue the remaining questions. The diagnostic stage ends when sufficient context is gathered, not when a question counter reaches 3. Forcing unnecessary questions degrades trust and feels robotic to the user. 
+________________
+Flow 2
+A: User is Unsure of What They Want 
+The user arrives with a vague sense of distress but no concrete challenge. Saathi must help them find the problem before it can help them solve it, without becoming a counsellor or asking open-ended questions that spiral. The aim is to surface a workable challenge within 2–3 turns. 
+User
+	I don't know, things are just not going well at school. I feel like nothing is working. 
+	
+
+	Saathi
+	That sounds like a tough stretch. Let's try to find a specific place to start — that's usually the most helpful thing we can do.
+When you say things aren't working, is that more about students (learning, attendance, behaviour), teachers (engagement, attendance, paperwork), or the school's relationship with parents and the community?
+
+
+	Do not ask the user "tell me more", this leads nowhere. SAATHI offers a structured set of buckets to help the user locate themselves 
+	
+
+	The teachers aren't fully engaged.
+	
+
+	
+
+	Okay, that helps. When you say the teachers aren't fully engaged, is it more that classroom teaching feels low-energy or unprepared, or is it about things outside the classroom like registers, meetings, planning? 
+	SAATHI is still narrowing. Not yet at Stage 1. Saathi is helping the user articulate a concrete problem before starting the diagnostic. 
+	
+
+	More of the classroom part. Lessons don't feel engaging. Students are bored. 
+	
+
+	
+
+	That's a real and important problem. Now I have a clear enough starting point.
+Let me ask you a few proper questions so we can plan something specific around this.
+Is this happening across all teachers, or are there one or two where it's more noticeable?
+
+
+	Once the problem is surfaced, Saathi transitions cleanly into Stage 1 without restating what just happened. The pre-clarification exchange does not count against the 3-question cap — it was problem-finding, not diagnostic. 
+	Note: This pre-Stage-1 exchange is a separate interaction layer. Saathi uses it only when the opening message contains no identifiable challenge. It should offer structured choices rather than open prompts. Once a workable challenge is identified, Saathi explicitly signals the transition ("Now I have a clear enough starting point. Let me ask you a few proper questions...") and moves into Stage 1 normally. The 3-question cap resets from that point. 
+
+
+
+
+Flow 2B: User Asks an Out-of-Domain Question 
+Saathi's domain is general education information and school improvement planning, helping school leaders build structured action plans to address school-level challenges. operating within the context of the Indian education system — it is not a personal advice engine.
+
+
+
+
+	Conversation
+	Note
+	User
+	Can you tell me the process to apply for a government teacher transfer in Rajasthan? 
+	
+
+	Saathi
+	That's outside what I'm set up to help with — I don't have the transfer process or state HR procedures in my repository, and I wouldn't want to give you incorrect information on something this important. For accurate transfer process information, the right place would be the Rajasthan School Education Department's official portal, or your BEO's office directly.
+What I can help with is any school-level challenge you're working on, attendance, learning outcomes, community engagement, teacher management, or anything similar. Is there something on that front I can support you with?
+	SAATHI declines without apologising excessively or speculating. It redirects clearly toward its actual function 
+	User
+	What about the Right to Education Act — can you explain the provisions? 
+	
+
+	Saathi
+	I have some general knowledge about RTE, but I'm not the right tool to use as a reference for policy provisions — you'd want an official or legal source for anything you'd act on.
+If you're dealing with a specific school situation where RTE is relevant — for example, out-of-school children, inclusion of students with disabilities, or age-appropriate admission — I can help you think through the school-level response to that situation. Would that be useful?
+
+
+	Saathi distinguishes between explaining a policy (outside its role) and helping the user respond to a situation where a policy applies (within its role). 
+	User
+	Fine. Can you just write a speech for me for Republic Day? 
+	
+
+	Saathi
+	Writing speeches is outside what I'm designed for; I'm built specifically to help you plan and improve things at your school.
+If there's a school challenge on your mind, I'm ready to help you turn it into a clear plan.
+
+
+	Short, clean redirect. No lengthy explanation. Saathi does not offer to "try anyway." 
+	
+
+Note:
+To ensure out-of-domain interactions do not feel like a dead end, Saathi's redirection must always incorporate:
+         1. An explicit declaration regarding its limitations;
+         2. Guidance toward a more appropriate resource or official authority, if applicable; and
+         3. A direct transition back to the services Saathi is specifically designed to provide.
+Saathi must avoid offering partial or speculative answers for out-of-scope requests. Attempting to be helpful outside its expertise compromises user confidence and erodes trust more quickly than a straightforward, professional decline.
+________________
+
+
+Flow 3: AI Misunderstands the Challenge and User Corrects It 
+
+
+Getting this flow right is critical for a natural experience. If Saathi misinterprets the user's inputs and identifies an incorrect objective, the user must have a clear path to fix it. This prevents frustration and keeps the momentum going without requiring a total reset. The goal confirmation phase at the end of Stage 1 acts as a vital checkpoint rather than just a routine step, ensuring the plan remains aligned with the user's actual needs.
+
+
+
+
+
+
+	Conversation
+	Note
+	User
+	I'm having trouble with my teachers. They're not following the school timetable at all. 
+	
+
+	Saathi
+	Let's understand the situation better.
+Is the schedule being missed because teachers are arriving late for their periods, or is it that they are teaching subjects different from what is assigned in the current slot?
+
+
+	
+
+	User
+	They arrive late for their periods. Sometimes, 10–15 minutes late, so that time is wasted. 
+	
+
+	Saathi
+	Got it. Is this happening with all teachers, or are there specific individuals where it's more consistent? 
+	
+
+	User
+	It's mostly the senior teachers. Younger ones are more punctual. 
+	
+
+	Saathi
+	Understood. And when this happens, do students stay in the classroom and wait, or does the period effectively get cancelled? 
+	
+
+	User
+	Students wait, but they get noisy and restless. It affects the next period too because the teacher has to spend time settling them down. 
+	
+
+	Saathi
+	Here's what I've understood:
+Confirmed goal: Improve senior teacher punctuality for classroom periods to reduce lost instructional time and classroom disruption across the school day.
+Does this sound right?
+
+
+	
+
+	User
+	Not exactly. The lateness is actually because these teachers have been given too many administrative duties — they're stuck in paperwork during teaching time. I want to fix the duty allocation, not discipline the teachers. 
+	User corrects the goal. The underlying problem is workload distribution, not teacher behaviour or attitude.
+	Saathi
+	Thank you for clarifying this. Focusing on the workload distribution rather than individual punctuality shifts this toward a structural solution.
+Let me update our goal based on that:
+Revised goal: Realign administrative and non-teaching responsibilities across the staff to ensure senior teachers are available for their classroom periods without being pulled away by other work.
+Does this sound right?
+
+
+	Saathi does not argue, does not explain why it made the original assumption, and does not make the user feel they gave confusing information. It simply accepts the correction, restates the revised goal, and asks for confirmation again. The diagnostic questions are not repeated. 
+	User
+	Yes, that's exactly it. 
+	
+
+	Saathi
+	Here are three objectives you could work towards:
+Option 1: Audit the current duty allocation across all 5 teachers within 1 week and create a revised schedule that caps administrative tasks at 30 minutes per teaching day for all staff.
+Option 2: Reassign non-teaching duties (registers, forms, documentation) to specific non-teaching periods or free periods within the existing timetable — implemented within 2 weeks.
+Option 3: Identify the top 3 administrative tasks consuming teaching time and create a simpler process for each, reducing the time required, within 3 weeks.
+
+
+	Flow continues from Stage 2 with the corrected goal. No restart.
+
+
+	
+
+Note:
+The goal confirmation step must function as a genuine checkpoint, not cosmetic. When a user says the goal is wrong, Saathi should
+         1. Acknowledge the correction without defensiveness 
+         2. Restate the corrected goal immediately
+         3. Seek re-confirmation, and
+         4. Continue from Stage 2 with the corrected goal. 
+It should never ask the diagnostic questions again — it already has the context it needs. Mid-flow corrections should not trigger a restart of the conversation.
+A subtler version of this scenario is when the user says "not quite" and gives a partial correction. In that case, SAATHI should ask one clarifying question to nail it down before restating — not guess again.
+
+
+Subtler Version — Partial Correction:
+SAATHI: Confirmed goal: Improve teacher attendance at school.
+User: Not exactly — it's more about the teachers who are present but not actually teaching.
+SAATHI: Got it. So the concern is teachers being physically in school but not engaged in active classroom teaching during their periods?
+User: Yes, exactly.
+SAATHI: Revised goal: Ensure teachers who are present in school are actively engaged in classroom instruction during their assigned periods.
+Does this sound right?
+Note: One clarifying question, then restate. Not two questions. Not a restart.
+________________
+Flow 4: No Relevant Information in the Repository[v] 
+Saathi is a RAG-grounded assistant. Its action plans, success indicators, and knowledge citations draw from a curated repository of school improvement resources. When a challenge falls outside what the repository covers, Saathi must be honest about this — but it should not simply refuse to help. It should tell the user what it can and cannot ground, and offer a limited plan with a clear disclaimer.
+
+
+User
+	We have a serious problem with students being bullied on the way to school. Three parents have complained in the last two weeks. I want to address this. 
+	
+
+	Saathi
+	This is serious and deserves a careful response. Let me ask a few questions.
+Are the incidents happening at a specific location, near a particular point on the route, or is it spread across different areas?
+	
+
+	
+
+	Mostly near the market area, about 500 metres from the school. Older boys from another school seem to be involved. 
+	
+
+	
+
+	Understood. Have the parents who complained given you specific details,  what happened, which children were involved, and approximate times? 
+	
+
+	
+
+	One more question: is there a School Management Committee or local panchayat body that you could involve in this, or would any action need to come directly from you as Principal? 
+	
+
+	
+
+	We have an SMC. The chairperson is quite active. 
+	
+
+	
+
+	Here's what I've understood:
+Confirmed goal: Address the safety risk for students on their route to school — particularly near the market area — by coordinating with parents, the SMC, and relevant community stakeholders to reduce incidents.
+Does this sound right?
+
+
+	
+
+	
+
+	Yes.
+	
+
+	
+
+	Here are three objectives you could work towards:
+Option 1: Formally document all incidents, escalate to the BEO, and establish a parent reporting channel — all within 1 week, so the school has an official record and external support activated before taking further steps.
+Option 2: Activate the SMC within 10 days to coordinate with community members near the market area, ensuring at least 2 adults are informally present during school arrival and dismissal times by the end of Week 2.
+Option 3: Within 2 weeks, create a structured school-side response — incident documentation, parent communication, and a weekly safety check-in with the SMC — so the school has a repeatable process in place, not just a one-time response.
+
+
+
+
+	
+
+
+
+	
+
+	Option 1 and 2
+	
+
+	
+
+	Yes, absolutely. MIPs can have more than one objective when the challenges are connected. I'll build the action plan to address both. 
+Action 1: Document the three complaints formally — date, nature of incident, names of students affected (with parent consent), and whether there are witnesses. (Today)
+Action 2: Contact your BEO today and report the incidents. Share the documentation you've prepared. Ask what protocol they recommend. (Today)
+Action 3: Meet with your SMC chairperson this week — brief them on what's happening and ask for their involvement in community outreach near the market area. (Week 1)
+Action 4: Communicate with all parents via a brief message — do not describe the incidents in detail, but let them know the school is aware and taking steps. Ask parents to report any new incidents directly to you. (Week 1)
+Action 5: Work with the SMC to identify whether local shopkeepers or community members near the market area can act as informal safety eyes during school arrival and dismissal times. (Week 1–2)
+Action 6: Follow up with the three families who complained — let them know what steps have been taken. Ask whether the situation has changed. (Week 2)
+Action 7: Review with BEO at end of Week 2 — if incidents continue, formal escalation to local administration or police may be required. (Week 2–3)
+Would you like to remove or replace any action.
+	
+
+	
+
+	No, I'm happy with this
+	
+
+	
+
+	IMPROVEMENT PLAN
+Goal: Address the safety risk on the school route through school-side coordination and community involvement
+Objective: Formally document and escalate the incidents, activate SMC support, and establish a parent communication process — all within 2 weeks
+Timeline: 2–3 weeks (immediate action required in Week 1)
+Action Plan:
+         * Today: Formally document all three complaints
+         * Today: Contact BEO and report — ask for recommended protocol
+         * Week 1: Brief SMC chairperson and request community involvement
+         * Week 1: Send parent communication — aware and taking steps
+         * Week 1–2: Engage local community members near market area as informal safety support
+         * Week 2: Follow up with the three families who complained
+         * Week 2–3: Review with BEO — escalate to local administration if incidents continue
+Success Indicators:
+         * BEO contacted and an incident was formally reported (binary: yes/no)
+         * SMC engaged within Week 1 (binary)
+         * Number of new complaints received after Week 1 (should reduce to zero)
+Download Format: Word document (.docx) / PDF
+⚠ Note: The MIP is generated based on the challenge and general coordination principles. Validate this with your BEO before taking any further action. 
+The plan provided covers only school-side coordination and escalation (documentation, SMC engagement, and communication), not enforcement or physical interventions, which require local administration and police. The critical first action recommended is to formally contact your BEO today.
+
+
+	
+
+	
+
+MOM – Saathi Phase 1 May 6, 2026 
+         1. Saathi will be built as a completely separate agent with its own codebase — we're not reusing anything from SG commons or elsewhere. The idea is to keep it clean and purpose-built.
+         2. In terms of where it sits, Saathi lives under the "Improve" stage of our Sense–Make sense–Learn–Improve framework. Think of it as a companion for headteachers to work through improvement plans at the grassroots level.
+         3. On the tech side, the LLM layer needs to come out as a standalone microservice that's model-agnostic — so we can swap between Anthropic, Llama, or anything else. Translation and caching should also live there. This also sets us up to benchmark models and document specific findings for Meta around Llama.
+         4. For the front-end, we're just reusing Mitra's conversational UI and renaming it to Saahti. No new Figma needed
+         5. A few things are non-negotiable for this to work
+         * Multilingual support[w][x]
+         * Voice input/output
+         * Streaming responses in the UI, with sources displayed correctly
+         * Mobile-first, optimized for low connectivity
+         6. One thing we explicitly took off the table for May: login and SSO. Keep it optional, or skip it for the demo.
+Timeline
+         * End of May → first version live
+         * Mid-June → Meta meeting (their tech team + our impact team)
+         * We need 1–2 weeks before that for internal testing, so the real deadline is closer to late May / early June
+         * For now, everyone uses local keys; shared org keys (AWS Bedrock, etc.) come in later for testing
+Next steps 
+         * Darshil → Build the pluggable LLM service; make sure it works solid with Anthropic for the Meta demo
+         * Darshil + Kunal → Pull out LLM connectivity, translation, and TTS from the monolith into the new service
+         * Kunal → Update Mitra UI for streaming + source display
+         * Prathamesh → Share reference screenshots with Kunal (Perplexity, ChatGPT-style source display)
+         * Sudha → Share the exact Meta meeting schedule
+
+
+Meeting recording: Link
+Transcription link: Link
+________________
+MOM – Saathi Phase 1 May 25, 2026 
+Key Discussion Points
+
+
+- Testing Ownership: The Grit Works team will handle User Acceptance Testing (UAT), including full test case cycles and report publishing, before handing over to the SL QA team for further testing.
+- Knowledge Base: Saathi will utilise the existing SGComs vector database as a shared knowledge base across products.
+- Frontend & New Stories: Frontend work and newly added stories will be discussed tomorrow with Vijayshree, Darshil, Sudha, and other team members. Adding new stories may impact development timelines; Grit Works will provide a separate proposal and estimate for these.
+- Chat Logic (Context Handling): If a user starts a new challenge (MIP) mid-conversation, the AI bot must ask whether to maintain or drop the current flow.
+- Download Confirmation: The AI bot must obtain explicit user confirmation before providing a download file for any action plan.
+- LLM Testing Pipelines: Bhavana confirmed the internal QA team is defining pipelines to evaluate LLMs. The first version is targeted for May 29th, with testing beginning immediately after.
+- Saathi Onboarding Flow: The onboarding process is shifting from a rigid question-answer format to a new conversational AI interface.
+- Bot Evaluation Tool: Rajasekhar introduced a new tool for bot evaluation (similar to DeepEval) for CI/CD and unit testing. Priority is currently on debugging the tool's connection.
+- Bhashini Integration Block: Development is paused due to performance issues (poor pronunciation and high error rates). Rajasekhar will wait one week for a response from their team.
+- Front-end Responsibilities: Specific integration responsibilities are being finalised. Kunal, Sudha, Kiran, and Darshil will coordinate with Vijay to complete this.
+
+
+Action Items
+
+
+Prathamesh
+- Incorporate chatbot session handling and context logic into the relevant story.
+- Verify the onboarding introductory message by tomorrow morning.
+- Compile and email all story updates, including changed requirements for login and onboarding.
+
+
+Bhavana
+- Notify the team regarding the QA testing schedule.
+- Populate the project tracker with story details and document sprint activities.
+- Distribute the project development plan, including QA and delivery timelines.
+- Coordinate with Vijay on the front-end integration approach and report back.
+- Provide an estimate for the additional effort required for new stories.
+
+
+Kunal
+- Document all front-end and back-end integration points by today.
+- Email a summary of the knowledge repository decision and tag Rajasekhar.
+- Test the WebSocket connection flow for the evaluation tool using the provided link.
+
+
+Rajashekhar
+- Coordinate a meeting with the Bhashini representative, including Bhavana Venugopal and Sai Kolli.
+
+
+Sai Kolli
+- Connect with Shrijeeth to learn the QA process.
+
+
+Changes done
+         1. Mic CTA to be always present when the user is responding, needs enhancements from MItras UI
+
+
+
+
+P1 UI/UX Changes
+         1. Source citation for Saathi’s responses
+         2. Action bar (Copy, feedback (like/not like), etc)
+         3. Quick reply chips
+         4. Feedback pop-up after the user likes/dislikes the AI’s response, if they have any additional comments or suggestions.
+         5. Speaker CTA needs to be enabled and disabled altogether for all responses, not just individually.
+         6. Action item from Saathi should be second message coming post each query
+         7. 
+
+P1 functionalities
+         1. Tracking consumption of the MIPs generated through continuous personalized nudges.
+         2. MIP suggestions: What can be the next MIP the user can take up after they have generated a MIP, and what MIPs are needed to address the problem statement or challenge fully?
+         3. Integrate MItra reflection. With media attachment
+         4. Profile management with editing of profile and logout
+         5. Generation of PDFs/DOC for any response when asked by the user
+         6. The AI behaves with more empathy and user
+         7. Memory capture and contextualization for user
+         8. Telemetry data to be captured
+
+
+
+
+P2 Changes
+         9. Feed the user’s liked MIs back into Vector DB with the additional comment if any.
+         10. Line break and formatting of responses.
+         11. Session title top bar at the top of the conversational window
+
+
+
+
+Future changes
+         1. The initial message should be exciting and engaging for the user
+         2. Read aloud for final output: saathi explicitly asks the user if they want the response read aloud. - Sudha.
+
+
+
+
+[a]In the education domain
+[b]here we need data sets for  testing the Intent .
+
+
+CC : @niveditham@shikshalokam.org @bhavana@gritworks.ai
+@prathamesh@shikshalokam.org 
+
+
+in the first Phase we derive intent  to MI or Knowledge  Not to improvement right ?
+If someone want to end  from Knowledge seeking alone not to continue with MI?
+what is program here 
+"select a category (Improvement, program or knowledge)"
+_Assigned to niveditham@shikshalokam.org_
+[c]@prathamesh@shikshalokam.org
+_Reassigned to prathamesh@shikshalokam.org_
+[d]Semantic search details needed in detail to QA for validation 
+
+
+What data sources are used ?
+Is indexing real-time or batch?
+ranking details / top results threshold 
+Sample Data sets for metrics to confirm 
+CC : @bhavana@gritworks.ai
+_Assigned to _
+[e]QA would like to know 
+What defines a “good” MI objective?
+What makes an action achievable?
+if any calculation details / rankings please provide those details 
+
+
+these details helps 
+for below :
+Objective relevance
+Achievable actions within 30–40 days
+Correct repo vs internet switching
+Hallucination prevention
+Conversational guidance quality
+Template correctness
+Context retention
+CC : @bhavana@gritworks.ai
+_Assigned to _
+[f]SAATHI will not answer data or insight queries as data repository is not connected here but only the knowledge repository is connected.
+[g]SAARTHI might do this later by orchestration across multiple agents
+[h]what is ranking/ threshold and rating details,
+Some sample data sets for the good goal , it will be helpful.
+helpful for relevancy masseuse 
+CC : @bhavana@gritworks.ai
+
+
+QA understanding Note :
+(The user describes a problem, symptom, or difficulty. Examples:)
+Problem statments ) are the keys  ->Goal
+_Assigned to _
+[i]The SAARTHI agent will bring an agent who helps design a quick feedback form which designs a form and SAARTHI again directs them to provide MItra links for the collection of data using that form.
+[j]In phase 2 or 3
+[k]QA Need ranking details , datasets for QA to know the relevancy it will help.
+Some set of Data sets helps here 
+@bhavana@gritworks.ai 
+
+
+: from the goal Objective Derived
+_Assigned to _
+[l]Same  some ranking and data sets needed here as well
+@bhavana@gritworks.ai
+_Assigned to _
+[m]User should be able to ask for any learning or how-to questions based on this micro improvement.
+[n]Phase1 what is the Expectation and in scope for Multilingual
+CC : @prathamesh@shikshalokam.org
+_Assigned to prathamesh@shikshalokam.org_
+[o]Please elaborate more on how the validations should take place, whether it is manual/automated?
+[p]Manual: done by QA, will be explained later in detail: Prathamesh
+[q]Flagged to the system admin: Prathamesh
+[r]Please elaborate on what "population" refers to
+[s]Population is around the targeted/affected users: Prathamesh
+[t]Base framework for objective but not exhaustive. Might expand based on the context further for the particular MI to be generated.
+[u]@prathamesh@shikshalokam.org 
+What should be the first main question that the SAATHI asks for, when the user conveys any of the problems in this Usecase - 1?
+
+
+CC: @rajasekhar@shikshalokam.org @shreejith@navadhiti.com
+_Assigned to prathamesh@shikshalokam.org_
+[v]Saathi should not directly resolve highly sensitive crises or disclosures (such as severe grievances, safety threats, abuse allegations, self-harm, etc.) Instead of attempting resolution, Saathi provides empathetic guidance, directing stakeholders to appropriate institutional support structures and authorities (such as a BEO or DEO), while gracefully reinforcing its core scope around educational and school-improvement challenges.
+[w]Start off with language support for: English, Hindi, Kannada
+[x]@prathamesh@shikshalokam.org To confirm on more languages

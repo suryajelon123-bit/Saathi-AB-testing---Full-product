@@ -1,0 +1,10 @@
+[
+  {
+    "id": "saathi-ab-01",
+    "name": "Hero A/B Test · Study #1",
+    "experimentMode": "ab",
+    "defaultLanguage": "en",
+    "createdAt": "2026-11-20T07:49:24.487Z",
+    "voiceScript": "Namaste! I'm Saathi, your school improvement companion. Ask any teaching question, or share a challenge like attendance or learning gaps. I'll ask up to three quick questions and prepare a practical 30-day plan you can download."
+  }
+]
